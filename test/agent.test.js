@@ -272,6 +272,32 @@ test('formatTurnStats renders compact one-line metadata', () => {
   assert.doesNotMatch(out, /cache_miss/);
 });
 
+test('conversation stats show elapsed time and reset for the next user message', async () => {
+  const client = {
+    async query() {
+      return { content: 'done', tool_calls: [], usage: emptyUsage() };
+    },
+  };
+  const agent = new Agent(client, { root: 'C:\\repo' }, { verbose: false });
+  const errors = [];
+  const originalError = console.error;
+  const originalLog = console.log;
+  console.error = (...parts) => errors.push(parts.join(' '));
+  console.log = () => {};
+  try {
+    agent.turnStartedAt = process.hrtime.bigint() - 2_000_000_000n;
+    agent.printTurnStats(emptyUsage(), 1);
+    assert.match(errors.at(-1), /2\.00s/);
+    const previousStart = agent.turnStartedAt;
+    await agent.handleUserMessage('next request', false);
+    assert.ok(agent.turnStartedAt > previousStart);
+    assert.match(errors.at(-1), /turn: 1 step\(s\) \| \d+ms \|/);
+  } finally {
+    console.error = originalError;
+    console.log = originalLog;
+  }
+});
+
 test('formatToolUsageStats shows per-tool breakdown', () => {
   const toolUsage = {
     read_file: {
