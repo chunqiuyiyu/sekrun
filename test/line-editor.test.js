@@ -4,6 +4,7 @@ import path from 'node:path';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import {
+  buildInputRenderFrame,
   completionReplacementEnd,
   CompletionEngine,
   cursorBackToLogicalCursor,
@@ -52,11 +53,24 @@ test('input panel paints all logical lines and restores terminal colors', () => 
     { text: '/help', style: 'green' },
     { text: '\n中文', style: 'reset' },
   ], ' suggestion');
-  assert.ok(output.startsWith('\x1b[48;5;254m'));
-  assert.equal((output.match(/\x1b\[K/g) || []).length, 2);
+  assert.ok(output.startsWith('\x1b[48;5;238m'));
+  assert.equal((output.match(/\x1b\[K/g) || []).length, 4);
   assert.ok(output.endsWith('\x1b[K\x1b[0m'));
   assert.equal(output.indexOf('\x1b[0m'), output.length - 4);
   assert.equal(visibleWidth(output), visibleWidth('> /help中文 suggestion'));
+  assert.equal(output.split('\n').length, 4);
+});
+
+test('input redraw clears only stale visual rows after a wrapped line shrinks', () => {
+  const long = renderInputPanel('> ', [{ text: 'abcdefghijklmnop', style: 'reset' }]);
+  const first = buildInputRenderFrame(long, { row: 2, col: 8 }, 0, 0, 10);
+  assert.equal(first.endRow, 3);
+  const short = renderInputPanel('> ', [{ text: 'abc', style: 'reset' }]);
+  const second = buildInputRenderFrame(short, { row: 1, col: 5 }, 2, first.endRow, 10);
+  assert.equal(second.endRow, 2);
+  assert.equal((second.output.match(/\x1b\[2K/g) || []).length, 1);
+  assert.doesNotMatch(second.output, /\x1b\[J/);
+  assert.ok(second.output.endsWith('\x1b[2A\r\x1b[6G'));
 });
 
 test('visiblePrefix clips text without exceeding display width', () => {
@@ -192,4 +206,12 @@ test('getCompletions replaces the whole @ path token when cursor is in the middl
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('input panel uses three rows when the input is empty', () => {
+  const rendered = renderInputPanel('> ', []);
+  assert.equal(rendered.split('\n').length, 3);
+  assert.equal(visualCursorPosition(rendered, 0, 80).row, 2);
+  assert.ok(rendered.startsWith('\x1b[48;5;238m'));
+  assert.match(rendered, /\x1b\[38;5;255m/);
 });
