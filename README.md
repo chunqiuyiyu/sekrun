@@ -14,10 +14,19 @@ npm install -g sekrun
 
 After installation, the command `sekrun` is available globally.
 
-## Requirements
 
-- **Node.js** >= 18 (native `fetch` support required)
-- A **DeepSeek API key**, or a local server offering an OpenAI-compatible Chat Completions endpoint with tool calling
+## Configuration
+Project-specific configurations can be defined in `sekrun.config.json`. This allows for persistent settings without relying solely on environment variables or command-line flags.
+The file is read from the project directory (`--cwd`, or the current directory). CLI options override environment variables, which override file settings. Set `apiKeyEnv` to the name of an environment variable containing the key; keep the key itself out of the file.
+
+**Example `sekrun.config.json`:**
+```json
+{
+  "baseUrl": "https://my-custom-api.com/v1/chat/completions",
+  "model": "my-local-model",
+  "apiKeyEnv": "MY_API_KEY"
+}
+```
 
 ## Quick start
 
@@ -37,10 +46,11 @@ sekrun
 Start your local model server, then pass its Chat Completions endpoint and model name:
 
 ```bash
-sekrun --base-url http://127.0.0.1:11434/v1/chat/completions --model your-model
+sekrun --base-url http://127.0.0.1:11434/v1
 ```
 
 For a local server, no API key is required. The selected model must support tool calling for file and shell actions. You can also set `SEKRUN_BASE_URL` and `SEKRUN_MODEL` instead of passing flags. If your server requires authentication, set `SEKRUN_API_KEY`.
+If you omit `--model` and `SEKRUN_MODEL` (and do not set `model` in `sekrun.config.json`), sekrun selects the first model returned by the local server's `/v1/models` endpoint. A local `baseUrl` may be `/v1` or the full `/v1/chat/completions` URL.
 
 In the interactive prompt, enter `commit` or `/commit` to stage all current changes with `git add -A`, generate a commit message from the diff, and commit them.
 
@@ -55,7 +65,7 @@ In the interactive prompt, enter `commit` or `/commit` to stage all current chan
 | `--max-steps <n>` | 80 | Max agent steps per user message |
 | `--show-thinking` | false | Show model reasoning output; `/thinking` toggles it in the REPL |
 | `--base-url <url>` | DeepSeek API | Chat Completions endpoint URL |
-| `--model <name>` | deepseek-v4-flash | Model to request |
+| `--model <name>` | local: first available; remote: deepseek-v4-flash | Model to request |
 | `--verbose` | false | Print token/cache usage after each step |
 | `--help` | — | Show help |
 
