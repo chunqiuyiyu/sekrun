@@ -42,6 +42,8 @@ sekrun --base-url http://127.0.0.1:11434/v1/chat/completions --model your-model
 
 For a local server, no API key is required. The selected model must support tool calling for file and shell actions. You can also set `SEKRUN_BASE_URL` and `SEKRUN_MODEL` instead of passing flags. If your server requires authentication, set `SEKRUN_API_KEY`.
 
+In the interactive prompt, enter `commit` or `/commit` to stage all current changes with `git add -A` and commit them.
+
 ### Options
 
 | Option | Default | Description |
