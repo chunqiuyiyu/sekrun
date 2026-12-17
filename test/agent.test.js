@@ -23,6 +23,7 @@ test('Agent starts conversations with configured model in system prompt', () => 
     content: `${SYSTEM_PROMPT}\nModel: my-local-model`,
   });
   assert.match(SYSTEM_PROMPT, /You are sek/);
+  assert.match(SYSTEM_PROMPT, /main language of the latest actual user request/);
   assert.match(SYSTEM_PROMPT, /Do not claim to be Claude/);
   assert.doesNotMatch(SYSTEM_PROMPT, /can do anything/);
   assert.match(SYSTEM_PROMPT, /use the available tools/);
