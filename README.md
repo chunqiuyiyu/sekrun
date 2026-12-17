@@ -2,7 +2,7 @@
 
 **sekrun** is a coding agent CLI powered by a configurable model. It runs entirely on Node.js with **zero npm dependencies** — just the standard library.
 
-It can read, write, search, and edit files, execute shell commands, and interact with the user across multiple turns, all driven by the DeepSeek function-calling API.
+It can read, write, search, and edit files, execute shell commands, and interact with the user across multiple turns through an OpenAI-compatible Chat Completions API.
 
 ![preview](preview.webp)
 
@@ -53,6 +53,7 @@ In the interactive prompt, enter `commit` or `/commit` to stage all current chan
 | `--max-tool-history <n>` | 4096 | Keep at most n bytes of each tool result in conversation history |
 | `--max-history-messages <n>` | 40 | Compact older history above n messages |
 | `--max-steps <n>` | 80 | Max agent steps per user message |
+| `--show-thinking` | false | Show model reasoning output; `/thinking` toggles it in the REPL |
 | `--base-url <url>` | DeepSeek API | Chat Completions endpoint URL |
 | `--model <name>` | deepseek-v4-flash | Model to request |
 | `--verbose` | false | Print token/cache usage after each step |
@@ -60,7 +61,7 @@ In the interactive prompt, enter `commit` or `/commit` to stage all current chan
 
 ## How it works
 
-1. The CLI sends your request to the DeepSeek API with a set of available tools.
+1. The CLI sends your request to the configured model endpoint with a set of available tools.
 2. The model responds with tool calls (read file, write file, search, shell, etc.).
 3. Each tool call is executed locally and the result is fed back to the model.
 4. The loop continues until the model produces a final answer or the step limit is reached.

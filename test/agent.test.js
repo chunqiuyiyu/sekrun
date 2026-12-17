@@ -10,16 +10,17 @@ import {
   shouldContinueForPromisedToolUse,
 } from '../lib/agent.js';
 
-test('Agent starts conversations with sek system prompt', () => {
-  const agent = new Agent({}, { root: 'C:\\repo' }, {
+test('Agent starts conversations with configured model in system prompt', () => {
+  const agent = new Agent({ model: 'my-local-model' }, { root: 'C:\\repo' }, {
     maxOutput: 8192,
     maxStepsPerTurn: 40,
     verbose: false,
+    caveman: false,
   });
 
   assert.deepEqual(agent.messages[0], {
     role: 'system',
-    content: SYSTEM_PROMPT,
+    content: `${SYSTEM_PROMPT}\nModel: my-local-model`,
   });
   assert.match(SYSTEM_PROMPT, /You are sek/);
   assert.match(SYSTEM_PROMPT, /Do not claim to be Claude/);
