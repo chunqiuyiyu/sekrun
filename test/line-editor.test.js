@@ -16,6 +16,7 @@ import {
   normalizeInputKey,
   normalizePastedText,
   promptLine,
+  renderInputPanel,
   Suggester,
   visualCursorPosition,
   visualLineCount,
@@ -44,6 +45,18 @@ test('cursorBackToLogicalCursor moves back over autosuggestion text', () => {
 
 test('visibleWidth ignores ANSI control sequences', () => {
   assert.equal(visibleWidth('\x1b[31mred\x1b[0m'), 3);
+});
+
+test('input panel paints all logical lines and restores terminal colors', () => {
+  const output = renderInputPanel('> ', [
+    { text: '/help', style: 'green' },
+    { text: '\n中文', style: 'reset' },
+  ], ' suggestion');
+  assert.ok(output.startsWith('\x1b[48;5;254m'));
+  assert.equal((output.match(/\x1b\[K/g) || []).length, 2);
+  assert.ok(output.endsWith('\x1b[K\x1b[0m'));
+  assert.equal(output.indexOf('\x1b[0m'), output.length - 4);
+  assert.equal(visibleWidth(output), visibleWidth('> /help中文 suggestion'));
 });
 
 test('visiblePrefix clips text without exceeding display width', () => {
