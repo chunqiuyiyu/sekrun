@@ -17,9 +17,14 @@ test('commitStagedChanges stages and commits unstaged files', async () => {
     await git('config', 'user.name', 'Sekrun Test');
     await git('config', 'user.email', 'test@example.com');
     await writeFile(path.join(dir, 'example.txt'), 'hello');
-    assert.equal(await commitStagedChanges(dir), true);
+    const client = { query: async (messages) => {
+      assert.match(messages[1].content, /example\.txt/);
+      assert.match(messages[1].content, /hello/);
+      return { content: 'Add example file', tool_calls: [] };
+    } };
+    assert.equal(await commitStagedChanges(dir, client), true);
     const { stdout } = await git('log', '-1', '--format=%s');
-    assert.equal(stdout.trim(), 'Update example.txt');
+    assert.equal(stdout.trim(), 'Add example file');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
