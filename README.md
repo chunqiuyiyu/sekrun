@@ -1,6 +1,6 @@
 # Sekrun CLI
 
-**sekrun** is a coding agent CLI powered by **DeepSeek V4 Flash**. It runs entirely on Node.js with **zero npm dependencies** — just the standard library.
+**sekrun** is a coding agent CLI powered by a configurable model. It runs entirely on Node.js with **zero npm dependencies** — just the standard library.
 
 It can read, write, search, and edit files, execute shell commands, and interact with the user across multiple turns, all driven by the DeepSeek function-calling API.
 
