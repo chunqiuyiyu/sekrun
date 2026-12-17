@@ -17,7 +17,7 @@ After installation, the command `sekrun` is available globally.
 ## Requirements
 
 - **Node.js** >= 18 (native `fetch` support required)
-- A **DeepSeek API key**
+- A **DeepSeek API key**, or a local server offering an OpenAI-compatible Chat Completions endpoint with tool calling
 
 ## Quick start
 
@@ -32,6 +32,16 @@ sekrun "implement a fizzbuzz function in Python"
 sekrun
 ```
 
+### Local model
+
+Start your local model server, then pass its Chat Completions endpoint and model name:
+
+```bash
+sekrun --base-url http://127.0.0.1:11434/v1/chat/completions --model your-model
+```
+
+For a local server, no API key is required. The selected model must support tool calling for file and shell actions. You can also set `SEKRUN_BASE_URL` and `SEKRUN_MODEL` instead of passing flags. If your server requires authentication, set `SEKRUN_API_KEY`.
+
 ### Options
 
 | Option | Default | Description |
@@ -41,6 +51,8 @@ sekrun
 | `--max-tool-history <n>` | 4096 | Keep at most n bytes of each tool result in conversation history |
 | `--max-history-messages <n>` | 40 | Compact older history above n messages |
 | `--max-steps <n>` | 80 | Max agent steps per user message |
+| `--base-url <url>` | DeepSeek API | Chat Completions endpoint URL |
+| `--model <name>` | deepseek-v4-flash | Model to request |
 | `--verbose` | false | Print token/cache usage after each step |
 | `--help` | — | Show help |
 

@@ -1,6 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildRequestBody, parseResponse } from '../lib/deepseek.js';
+import { Client, buildRequestBody, parseResponse } from '../lib/deepseek.js';
+
+test('local-compatible requests use configured model without DeepSeek thinking or authorization', async () => {
+  let request;
+  const client = new Client({
+    baseUrl: 'http://127.0.0.1:11434/v1/chat/completions',
+    model: 'local-model',
+    thinking: false,
+    fetchImpl: async (_url, options) => {
+      request = options;
+      return { ok: true, text: async () => JSON.stringify({ choices: [{ message: { content: 'ok' } }] }) };
+    },
+  });
+  await client.query([{ role: 'user', content: 'hi' }]);
+  const body = JSON.parse(request.body);
+  assert.equal(body.model, 'local-model');
+  assert.equal(body.thinking, undefined);
+  assert.equal(request.headers.Authorization, undefined);
+  assert.ok(body.tools.length > 0);
+});
 
 test('buildRequestBody includes tools when needsTools is true', () => {
   const body = buildRequestBody([{ role: 'system', content: 'test' }], true);
